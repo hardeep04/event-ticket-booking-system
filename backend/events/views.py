@@ -31,3 +31,12 @@ class EventListCreateView(generics.ListCreateAPIView):
             queryset = queryset.filter(category__iexact=category)
 
         return queryset
+
+
+
+class EventDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Event.objects.all()
+    serializer_class = EventSerializer
+    permission_classes = [IsAdminUser]
+
+    http_method_names = ["get", "put", "patch", "delete", "head", "options"]
