@@ -1,11 +1,17 @@
 
 from django.utils import timezone
-from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 
 from .models import Event
 from .permissions import IsAdminUser
 from .serializers import EventSerializer
+
+from django.db.models import F
+from rest_framework import generics, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .serializers import AddSeatsSerializer
 
 
 class EventListCreateView(generics.ListCreateAPIView):
@@ -40,3 +46,26 @@ class EventDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminUser]
 
     http_method_names = ["get", "put", "patch", "delete", "head", "options"]
+
+
+class AddSeatsView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        serializer = AddSeatsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        updated = Event.objects.filter(pk=pk).update(
+            seats_available=F("seats_available") + serializer.validated_data["seats"]
+        )
+
+        if not updated:
+            from django.http import Http404
+            raise Http404
+
+        event = Event.objects.get(pk=pk)
+
+        return Response(
+            EventSerializer(event).data,
+            status=status.HTTP_200_OK,
+        )

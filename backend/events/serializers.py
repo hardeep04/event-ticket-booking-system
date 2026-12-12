@@ -19,3 +19,6 @@ class EventSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+class AddSeatsSerializer(serializers.Serializer):
+    seats = serializers.IntegerField(min_value=1)
