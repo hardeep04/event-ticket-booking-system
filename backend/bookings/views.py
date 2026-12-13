@@ -77,3 +77,45 @@ class MyBookingsView(APIView):
 
         serializer = MyBookingSerializer(bookings, many=True)
         return Response(serializer.data)
+
+
+
+class BookingCancelView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        with transaction.atomic():
+            try:
+                booking = (
+                    Booking.objects
+                    .select_for_update()
+                    .select_related("event")
+                    .get(pk=pk, user=request.user)
+                )
+            except Booking.DoesNotExist:
+                raise NotFound("Booking not found.")
+
+            if booking.status == Booking.Status.CANCELLED:
+                raise ValidationError("Booking has already been cancelled.")
+
+            event = Event.objects.select_for_update().get(pk=booking.event_id)
+
+            if event.date_time <= timezone.now():
+                raise ValidationError(
+                    "Cannot cancel a booking after the event has started."
+                )
+
+            event.seats_available += booking.tickets
+            event.save(update_fields=["seats_available"])
+
+            booking.status = Booking.Status.CANCELLED
+            booking.save(update_fields=["status"])
+
+        return Response(
+            {
+                "message": "Booking cancelled successfully.",
+                "booking_id": booking.id,
+                "status": booking.status,
+            },
+            status=status.HTTP_200_OK,
+        )
