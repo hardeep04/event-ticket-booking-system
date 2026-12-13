@@ -1,26 +1,17 @@
-
 # Python
 __pycache__/
 *.py[cod]
 *.sqlite3
-*.log
 venv/
 .venv/
+
+# Environment variables
 .env
-.env.*
-!.env.example
-.pytest_cache/
-.coverage
-htmlcov/
+backend/.env
 
 # Node
 node_modules/
-dist/
-.vite/
-coverage/
+frontend/dist/
 
-# IDE and OS
+# IDE
 .vscode/
-.idea/
-.DS_Store
-Thumbs.db
