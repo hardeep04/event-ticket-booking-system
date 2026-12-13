@@ -2,6 +2,8 @@
 
 A full-stack event ticket booking application built with **React** and **Django REST Framework**. Users can discover upcoming events, book tickets, manage their bookings, and cancel eligible bookings. Administrators can create and manage events and update available seat counts.
 
+**Live Demo:** [https://eventticketbooking.pythonanywhere.com](https://eventticketbooking.pythonanywhere.com)
+
 ## Tech Stack
 
 ### Frontend
