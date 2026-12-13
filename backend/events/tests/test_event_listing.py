@@ -116,3 +116,23 @@ def test_unauthenticated_user_cannot_view_events(api_client, events):
     response = api_client.get("/api/events/")
 
     assert response.status_code == 401
+
+
+def test_admin_can_view_all_events_including_past(
+    api_client, events
+):
+    admin_user = User.objects.create_superuser(
+        username="eventadmin",
+        email="eventadmin@example.com",
+        password="AdminPass123!",
+    )
+    api_client.force_authenticate(user=admin_user)
+
+    response = api_client.get("/api/events/")
+
+    assert response.status_code == 200
+    assert len(response.data) == 3
+
+    event_codes = {event["event_code"] for event in response.data}
+
+    assert event_codes == {"EVT001", "EVT002", "EVT003"}
