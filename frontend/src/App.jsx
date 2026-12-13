@@ -14,6 +14,18 @@ const formatDate = (value) =>
     timeStyle: "short",
   });
 
+  const getUserRole = (token) => {
+  try {
+    const payload = token.split(".")[1];
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+
+    return JSON.parse(decoded).is_staff === true;
+  } catch {
+    return false;
+  }
+};
+
 function App() {
   const [token, setToken] = useState(
     localStorage.getItem("access_token")
@@ -21,6 +33,9 @@ function App() {
   const [username, setUsername] = useState(
     localStorage.getItem("username") || ""
   );
+  
+  const [isAdmin, setIsAdmin] = useState(false);
+
   const [page, setPage] = useState("events");
   const [authMode, setAuthMode] = useState("login");
   const [message, setMessage] = useState("");
@@ -87,6 +102,9 @@ function App() {
 
       const access = response.data.access;
 
+      const adminStatus = getUserRole(access);
+      setIsAdmin(adminStatus);
+
       localStorage.setItem("access_token", access);
       localStorage.setItem("refresh_token", response.data.refresh);
       localStorage.setItem("username", authForm.username);
@@ -113,6 +131,7 @@ function App() {
     setSelectedEvent(null);
     setPage("events");
     showMessage("You have been logged out.");
+    setIsAdmin(false);
   }
 
   async function loadEvents() {
@@ -147,6 +166,12 @@ function App() {
       loadBookings();
     }
   }, [authenticated, page, search, category]);
+
+  useEffect(() => {
+    if (page === "admin" && !isAdmin) {
+      setPage("events");
+    }
+  }, [page, isAdmin]);
 
   async function bookTickets(event) {
     if (!Number.isInteger(Number(ticketCount)) || Number(ticketCount) < 1) {
@@ -380,12 +405,14 @@ function App() {
               My Bookings
             </button>
 
-            <button
-              className={page === "admin" ? "nav-link active" : "nav-link"}
-              onClick={() => setPage("admin")}
-            >
-              Admin
-            </button>
+            {isAdmin && (
+              <button
+                className={page === "admin" ? "nav-link active" : "nav-link"}
+                onClick={() => setPage("admin")}
+              >
+                Admin
+              </button>
+            )}
           </nav>
 
           <div className="profile">
@@ -565,7 +592,7 @@ function App() {
           </>
         )}
 
-        {page === "admin" && (
+        {page === "admin" && isAdmin && (
           <>
             <section className="section-heading">
               <div>
@@ -767,6 +794,7 @@ function App() {
       )}
     </div>
   );
+    
 }
 
 export default App;

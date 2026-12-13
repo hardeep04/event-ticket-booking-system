@@ -5,7 +5,7 @@ __pycache__/
 venv/
 .venv/
 
-# Environment variables
+# Environment files
 .env
 backend/.env
 
