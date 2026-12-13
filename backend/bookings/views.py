@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from events.models import Event
 from .models import Booking
-from .serializers import BookingCreateSerializer
+from .serializers import BookingCreateSerializer, MyBookingSerializer
 
 
 class BookingCreateView(APIView):
@@ -59,3 +59,21 @@ class BookingCreateView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+
+
+
+class MyBookingsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        bookings = (
+            Booking.objects
+            .filter(user=request.user)
+            .select_related("event")
+            .order_by("-booked_at")
+        )
+
+        serializer = MyBookingSerializer(bookings, many=True)
+        return Response(serializer.data)
