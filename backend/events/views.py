@@ -23,9 +23,12 @@ class EventListCreateView(generics.ListCreateAPIView):
         return [IsAuthenticated()]
 
     def get_queryset(self):
-        queryset = Event.objects.filter(
-            date_time__gt=timezone.now()
-        ).order_by("date_time")
+        if self.request.user.is_staff:
+            queryset = Event.objects.all().order_by("date_time")
+        else:
+            queryset = Event.objects.filter(
+                date_time__gt=timezone.now()
+            ).order_by("date_time")
 
         search = self.request.query_params.get("search")
         category = self.request.query_params.get("category")
