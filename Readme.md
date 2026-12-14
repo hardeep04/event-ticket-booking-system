@@ -259,7 +259,10 @@ AI was used as a development aid rather than as a replacement for understanding 
 ### My Bookings
 ![My Bookings](screenshots/03-my-bookings.png)
 
-### Admin Management
+### Events Management
+Note : This page is visible and accessible to Staff members only.
+<br>(Create a superuser from backend to access this feature.)<br>
+
 ![Admin Management](screenshots/04-admin-management.png)
 
 ### Authentication
